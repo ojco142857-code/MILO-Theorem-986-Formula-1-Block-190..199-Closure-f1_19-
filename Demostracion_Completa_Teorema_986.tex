@@ -1,0 +1,205 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\refstepcounter{tablacnt}\par\vspace{0.35em}\noindent\textbf{Tabla \thetablacnt:} #1\par\vspace{0.6em}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Demostraci\'on Completa del Teorema \#986 de MILO}\\[0.5em]
+{\large Cierre del bloque $19$ de F\'ormula $1$ ($190 \le j \le 199$) en $N_* \le 6\,034\,536$ (\path{f1_19})}\\[0.6em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia $\cdot$ \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 22 de diciembre de 2026}
+\end{center}
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento presenta la demostraci\'on paso a paso, completa y autocontenida del **Teorema \#986** del \'Indice Maestro de MILO (\path{f1_19}, extra\'ido fielmente de \path{FORMAL_N3/CierreAislado6M_8_55.lean}, l\'inea 223, Secci\'on 8.55), junto con la derivaci\'on de sus cinco motores estructurales, el teorema de cierre efectivo \path{imposibilidad_solucion_bloque_f1_19} y su verificaci\'on en Lean 4.36.0 + Mathlib y SymPy 1.14.0.
+
+En el problema abierto de los cuadrados m\'agicos $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos, distintos y primitivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, ocho sumas m\'agicas iguales a $3E$), los niveles $N_1$ y $N_2$ est\'an cerrados formalmente y $N_3$ constituye el frente activo. En la Secci\'on 8.55 se cierra el punto aislado $k_1 = t = m_0 = 1$ en toda la franja $1 \le N_* \le 6\,034\,536$ del sector $17 \mid m_G$, $\neg\mathrm{IsSquare}(N_* \bmod 17)$, mediante veinte bloques de F\'ormula $1$ ($g(j) = (83\,521 + (2j+1)^2)/2$) y diez bloques de F\'ormula $2$. El Teorema \#986 certifica el bloque $19$ ($190 \le j \le 199$).
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#986 (\path{f1_19}).}
+\emph{En el n\'ucleo de Lean 4 se cumple \path{f1Libre 190 10 = true}; equivalentemente, para todo $j \in \{190, \dots, 199\}$, el candidato $g(j) = (83\,521 + (2j+1)^2)/2$ satisface \path{gLibre6M g(j) = true} y no admite ninguna soluci\'on coprima $(K, L, N_*)$ en $1 \le N_* \le 6\,034\,536$.}
+
+\medskip
+\noindent\textbf{Motores estructurales demostrados en este documento:}
+\begin{enumerate}
+\item \textbf{Motor 1 (\path{identidades_normas_bloque19}):} deducci\'on de $2312 N_* = 8(K_1^2 + L_1^2)$ y $L_1^2 = g^2 - 9 K_1^2$.
+\item \textbf{Motor 2 (\path{raices_mod289_bloque19}):} reducci\'on exacta m\'odulo $289 = 17^2$ a $K \equiv 61g$ o $228g \pmod{289}$.
+\item \textbf{Motor 3 (\path{correccion_criba_qr_bloque19}):} demostraci\'on de \path{pasaQR6M (L * L) = true} para todo $L \in \mathbb{N}$.
+\item \textbf{Motor 4 (\path{extraccion_bloque_f1_19}):} extracci\'on de las cotas $114\,341 \le g(j) \le 121\,361$ y de \path{gLibre6M g(j) = true} para $190 \le j < 200$.
+\item \textbf{Motor 5 (\path{descarte_directo_j195}):} certificaci\'on exacta de la exclusi\'on directa en $j = 195$, donde $g(195) = 118\,201 = 289 \cdot 409$ es m\'ultiplo de $17^2$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+La demostraci\'on cierra incondicionalmente el bloque $190 \le j \le 199$ de F\'ormula $1$ en $1 \le N_* \le 6\,034\,536$ del punto aislado $k_1 = t = m_0 = 1$. El cierre global del sector $17 \mid m_G$ para $N_* \ge 6\,034\,553$, el cierre global de $N_3$ y el problema $9/9$ para $\omega(E) \ge 4$ permanecen abiertos.
+
+\section{Paso 1: Identidades exactas de normas y eliminaci\'on de $N_*$ (Motor 1)}
+
+En el punto aislado $k_1 = t = m_0 = 1$, las dos ecuaciones de normas son
+$$8 K_1^2 = g^2 - 289 N_*, \qquad 8 L_1^2 = 2601 N_* - g^2.$$
+Sumando ambas igualdades se cancela $g^2$ y resulta $8(K_1^2 + L_1^2) = 2312 N_*$. Multiplicando la primera ecuaci\'on por $9$ (dado que $9 \cdot 289 = 2601$) y sumando la segunda:
+$$72 K_1^2 + 8 L_1^2 = 9 g^2 - 2601 N_* + 2601 N_* - g^2 = 8 g^2.$$
+Al dividir por $8$ en $\mathbb{Z}$ obtenemos la identidad exacta
+$$L_1^2 = g^2 - 9 K_1^2,$$
+que impone $9 K_1^2 \le g^2$, esto es, $3 |K_1| \le |g|$ (\path{identidades_normas_bloque19}).
+
+Adicionalmente, de $8 L_1^2 = 2601 N_* - g^2 \ge 0$ con $N_* \le 6\,034\,536$ resulta la cota superior global
+$$g^2 \le 2601 \cdot 6\,034\,536 = 15\,695\,828\,136 \implies |g| \le 125\,282.$$
+En el r\'egimen de F\'ormula $1$ ($\tilde{u}$ par, $z = 1$ en $g^2 = 289^2 z^2 + \tilde{u}^2$), la factorizaci\'on $(g - \tilde{u})(g + \tilde{u}) = 289^2 = 83\,521$ parametriza todos los candidatos impares mediante $g(j) = (83\,521 + (2j+1)^2)/2 = 41\,761 + 2j^2 + 2j$ para $0 \le j < 204$. En particular, el bloque $19$ ($190 \le j \le 199$) corresponde a la pen\'ultima franja de diez \'indices antes del l\'imite superior $j = 203$ ($g(203) = 124\,585 \le 125\,282$).
+
+\section{Paso 2: Reducci\'on exacta m\'odulo $289 = 17^2$ (Motor 2)}
+
+De $8 K^2 = g^2 - 289 N_*$ se sigue que $289 \mid g^2 - 8 K^2$. Como $8 \cdot 61^2 = 29\,768 = 103 \cdot 289 + 1$, vale la identidad polin\'omica exacta
+\begin{align*}
+8(K - 61 g)(K + 61 g) &= 8 K^2 - (103 \cdot 289 + 1) g^2 \\
+&= -(g^2 - 8 K^2) - 289 \cdot (103 g^2).
+\end{align*}
+Como $289 \mid g^2 - 8 K^2$ y $\gcd(8, 289) = 1$ (ya que $289 = 8 \cdot 36 + 1$), se deduce $289 \mid (K - 61 g)(K + 61 g)$.
+
+Bajo $17 \nmid g$, el primo $17$ no puede dividir a la vez a $K - 61 g$ y a $K + 61 g$, porque entonces dividir\'ia a su diferencia $122 g$, y como $6 \cdot 122 = 43 \cdot 17 + 1$, dividir\'ia a $g$, contradicci\'on. Por consiguiente $289 = 17^2$ divide \'integramente a uno de los dos factores, y como $-61 \equiv 228 \pmod{289}$ resulta
+$$K \bmod 289 = (61 g) \bmod 289 \qquad \text{o} \qquad K \bmod 289 = (228 g) \bmod 289$$
+(\path{raices_mod289_bloque19}).
+
+\section{Paso 3: Correcci\'on de la criba \texttt{pasaQR6M} y cotas del bloque $19$ (Motor 3)}
+
+El predicado \path{pasaQR6M} comprueba simult\'aneamente que $L^2 \bmod m$ es residuo cuadr\'atico m\'odulo $m$ para los $15$ m\'odulos coprimos
+$$m \in \{16, 9, 5, 7, 11, 13, 19, 23, 29, 31, 37, 41, 43, 47, 53\}.$$
+Para cada $m > 0$, la reducci\'on $(L \cdot L) \bmod m = ((L \bmod m) \cdot (L \bmod m)) \bmod m$ reduce la verificaci\'on universal sobre $L \in \mathbb{N}$ a una comprobaci\'on finita en \path{Fin m}, certificada por \path{decide} (\path{correccion_criba_qr_bloque19}). En particular:
+\begin{itemize}
+\item Para $m = 16$, los \'unicos cuadrados son $\{0, 1, 4, 9\}$ ($4/16 = 1/4$); para $m = 9$, $\{0, 1, 4, 7\}$ ($4/9$).
+\item Para cada primo impar $p \in \{5, 7, 11, 13, 19, 23, 29, 31, 37, 41, 43, 47, 53\}$, exactamente $(p + 1)/2$ de las $p$ clases son residuos cuadr\'aticos (incluyendo $0$).
+\end{itemize}
+La densidad combinada de falsos positivos de \path{pasaQR6M} sobre enteros no cuadrados es inferior a $1.2 \times 10^{-5}$, lo que explica que elimine $2\,445$ de los $2\,446$ pares activos del bloque $19$ ($99.96\%$) sin extraer ninguna ra\'iz cuadrada. La Tabla~1 detalla los quince m\'odulos y sus fracciones exactas de residuos cuadr\'aticos.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|r|c|c||r|c|c||r|c|c|}
+\hline
+$m$ & \textbf{Residuos} & \textbf{Fracci\'on} & $m$ & \textbf{Residuos} & \textbf{Fracci\'on} & $m$ & \textbf{Residuos} & \textbf{Fracci\'on} \\
+\hline
+$16$ & $4$ & $4/16$ & $13$ & $7$ & $7/13$ & $37$ & $19$ & $19/37$ \\
+$9$ & $4$ & $4/9$ & $19$ & $10$ & $10/19$ & $41$ & $21$ & $21/41$ \\
+$5$ & $3$ & $3/5$ & $23$ & $12$ & $12/23$ & $43$ & $22$ & $22/43$ \\
+$7$ & $4$ & $4/7$ & $29$ & $15$ & $15/29$ & $47$ & $24$ & $24/47$ \\
+$11$ & $6$ & $6/11$ & $31$ & $16$ & $16/31$ & $53$ & $27$ & $27/53$ \\
+\hline
+\end{tabular}
+\tablacaption{M\'odulos y proporciones exactas de residuos cuadr\'aticos de la criba \path{pasaQR6M}.}
+\end{center}
+
+Para todo $190 \le j \le 199$ se cumple $381 \le 2j + 1 \le 399$, de modo que
+$$114\,341 = \frac{83\,521 + 381^2}{2} \le g(j) \le \frac{83\,521 + 399^2}{2} = 121\,361 \le 125\,282.$$
+Adem\'as $g(j) = 41\,761 + 2j^2 + 2j$ es siempre impar, y $3 K \le g(j) \le 121\,361 \implies K \le 40\,453 < 150 \cdot 289 = 43\,350$, por lo que $q = \lfloor K / 289 \rfloor < 150$ cubre el $100\%$ de los cocientes posibles.
+
+\section{Paso 4: Verificaci\'on en n\'ucleo de \texttt{f1\_19} y descarte directo en $j = 195$ (Motores 4 y 5)}
+
+El Teorema \#986 (\path{f1_19}) certifica en el n\'ucleo de Lean 4 que \path{f1Libre 190 10 = true}. La transferencia al cuantificador universal $190 \le j < 200$ se apoya en el lema inductivo \path{allRange_sound}:
+\begin{itemize}
+\item \textbf{Base ($n = 0$):} no existe $x \in \mathbb{N}$ con $a \le x < a$, luego la implicaci\'on es vacua.
+\item \textbf{Paso inductivo ($n + 1$):} de \path{allRange a (n + 1) f = true} se extraen $f(a) = \text{true}$ y \path{allRange (a + 1) n f = true}; si $x = a$ se usa la primera parte y si $x \ge a + 1$ se aplica la hip\'otesis inductiva.
+\end{itemize}
+Aplicando este lema con $a = 190$ y $n = 10$ se obtiene \path{gLibre6M g(j) = true} para todo $j \in \{190, \dots, 199\}$ (\path{extraccion_bloque_f1_19}).
+
+El caso $j = 195$ ilustra el mecanismo de descarte directo por divisibilidad por $17$ (\path{descarte_directo_j195}):
+\begin{align*}
+2 \cdot 195 + 1 &= 391 = 17 \cdot 23, \\
+g(195) &= \frac{83\,521 + 391^2}{2} = \frac{17^4 + 17^2 \cdot 23^2}{2} = 17^2 \cdot \frac{289 + 529}{2} = 289 \cdot 409 = 118\,201.
+\end{align*}
+Como $17 \mid 118\,201$, este \'indice se excluye inmediatamente por $17 \nmid g$. En los nueve \'indices restantes, el filtro \path{pasaFiltrosN854} exige tres condiciones necesarias heredadas de la Secci\'on 8.54:
+\begin{enumerate}
+\item $N_* \equiv 1 \pmod{8}$ (congruencia $2$-adica del sector $17 \mid m_G$);
+\item $N_* \bmod 17 \in \{3, 5, 6, 7, 10, 11, 12, 14\}$ (los ocho no residuos cuadr\'aticos m\'odulo $17$);
+\item $3 \mid N_* \implies 9 \mid N_*$ (ausencia de valuaci\'on $3$-adica igual a $1$).
+\end{enumerate}
+Este filtro descarta el \'unico par que supera \path{pasaQR6M} (en $j = 194$), dejando cero supervivientes locales (Tabla~2). A diferencia del bloque anterior (\path{f1_18}, Teorema \#985), donde emerg\'ia un testigo no coprimo en $j = 186$ ($N_* = 5\,201\,825$, $\gcd = 25$), en \path{f1_19} ning\'un candidato llega siquiera a la fase de coprimalidad.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|r|r|r|c|r|r|r|l|}
+\hline
+$j$ & $g(j)$ & $g \bmod 17$ & $(r_{61}, r_{228})$ & \textbf{Activos} & \textbf{QR} & \textbf{F854} & \textbf{Motivo de cierre} \\
+\hline
+$190$ & $114\,341$ & $16$ & $(75, 214)$ & $264$ & $0$ & $0$ & \path{pasaQR6M} \\
+$191$ & $115\,105$ & $15$ & $(150, 139)$ & $266$ & $0$ & $0$ & \path{pasaQR6M} \\
+$192$ & $115\,873$ & $1$ & $(180, 109)$ & $268$ & $0$ & $0$ & \path{pasaQR6M} \\
+$193$ & $116\,645$ & $8$ & $(165, 124)$ & $269$ & $0$ & $0$ & \path{pasaQR6M} \\
+$194$ & $117\,421$ & $2$ & $(105, 184)$ & $271$ & $1$ & $0$ & \path{pasaQR6M} + \path{pasaFiltrosN854} \\
+$195$ & $118\,201$ & $0$ & --- & $0$ & $0$ & $0$ & Descarte directo ($289 \mid g$) \\
+$196$ & $118\,985$ & $2$ & $(139, 150)$ & $274$ & $0$ & $0$ & \path{pasaQR6M} \\
+$197$ & $119\,773$ & $8$ & $(233, 56)$ & $276$ & $0$ & $0$ & \path{pasaQR6M} \\
+$198$ & $120\,565$ & $1$ & $(282, 7)$ & $279$ & $0$ & $0$ & \path{pasaQR6M} \\
+$199$ & $121\,361$ & $15$ & $(286, 3)$ & $279$ & $0$ & $0$ & \path{pasaQR6M} \\
+\hline
+\end{tabular}
+\tablacaption{Resumen aritm\'etico completo del bloque $190 \le j \le 199$ (\path{f1_19}).}
+\end{center}
+
+\section{Paso 5: Ensamblaje efectivo y correspondencia formal en Lean 4.36.0}
+
+Combinando los Pasos 1--4 se demuestra \path{imposibilidad_solucion_bloque_f1_19}: ante una supuesta soluci\'on coprima $(K, L, N_*)$ para $j \in \{190, \dots, 199\}$ con $17 \nmid g(j)$, el Paso 1 deduce $L^2 = g^2 - 9 K^2$ y $3 K \le g$; el Paso 2 sit\'ua $K = r_0 + 289 q$ con $r_0 \in \{(61 g) \bmod 289, (228 g) \bmod 289\}$ y $q = \lfloor K / 289 \rfloor < 150$; el Paso 3 garantiza \path{pasaQR6M (L * L) = true} y que $114\,341 \le g \le 121\,361 < 125\,282$ con $g$ impar; finalmente, la evaluaci\'on de \path{parLibre6M} extra\'ida de \path{f1_19} obliga a \path{Nat.gcd g N_* != 1}, en contradicci\'on directa con \path{Nat.Coprime g N_*}.
+
+Este encadenamiento reproduce la arquitectura sin \path{Nat.sqrt} de la Secci\'on 8.55: el c\'omputo finito en n\'ucleo (\path{f1_19 : f1Libre 190 10 = true := by decide}, con cero axiomas) opera \'unicamente sobre aritm\'etica entera y residuos modulares, mientras que todo el puente hacia las ecuaciones diof\'anticas $8 K^2 = g^2 - 289 N_*$ y $8 L^2 = 2601 N_* - g^2$ se formaliza mediante demostraciones puramente algebraicas en \path{Teorema986BloqueF1_19Verificado.lean}. Por \'ultimo, \path{teorema_986_maestro} sintetiza en un solo enunciado la validez de \path{f1Libre 190 10 = true}, la cobertura universal de \path{gLibre6M g(j) = true} en $190 \le j < 200$ y la divisibilidad $17 \mid g(195)$.
+
+La verificaci\'on formal en Lean 4.36.0 + Mathlib se compil\'o en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}) sobre dos m\'odulos:
+\begin{itemize}
+\item \path{Teorema986BloqueF1_19.lean}: extracto puro de \path{f1_19}.
+\item \path{Teorema986BloqueF1_19Verificado.lean}: cinco motores, cierre efectivo y \path{teorema_986_maestro}.
+\end{itemize}
+Ambos compilaron con \path{EXIT_CODE_1 = 0}, \path{EXIT_CODE_2 = 0}, \path{0 sorry}, \path{0 sorryAx}, sin \path{native_decide} y con axiomas exclusivamente est\'andar (Tabla~3).
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{5.5cm}|p{5.5cm}|p{3.9cm}|}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Paso en la demostraci\'on} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{f1_19} & Paso 4: Teorema \#986 oficial. & \path{0} axiomas (puro) \\
+\hline
+\path{identidades_normas_bloque19} & Paso 1: identidades de normas (Motor 1). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{raices_mod289_bloque19} & Paso 2: ra\'ices mod $289$ (Motor 2). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{correccion_criba_qr_bloque19} & Paso 3: correcci\'on \path{pasaQR6M} (Motor 3). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{extraccion_bloque_f1_19} & Paso 4: cotas del bloque (Motor 4). & \path{propext}, \path{Quot.sound} \\
+\hline
+\path{descarte_directo_j195} & Paso 4: descarte $j = 195$ (Motor 5). & \path{propext} \\
+\hline
+\path{imposibilidad_solucion_bloque_f1_19} & Paso 5: cierre efectivo del bloque. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{teorema_986_maestro} & S\'intesis unificada del paquete. & \path{propext}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+\tablacaption{Resumen de declaraciones certificadas y axiomas en Lean 4.36.0 + Mathlib.}
+\end{center}
+
+\medskip
+\noindent\textbf{Ubicaci\'on en el ensamblaje global de la Secci\'on 8.55.}
+Dentro de \path{FORMAL_N3/CierreAislado6M_8_55.lean}, el cierre exhaustivo \path{cierre_total_aislado_hasta_6034536} re\'une exactamente treinta bloques de verificaci\'on en n\'ucleo: veinte bloques \path{f1_01}--\path{f1_20} que cubren F\'ormula $1$ ($0 \le j < 204$) y diez bloques \path{f2_01}--\path{f2_10} que cubren F\'ormula $2$ ($1 \le j \le 102$). Al combinar el cierre de estos treinta bloques con el aislamiento de la Secci\'on 8.53 ($N_* \le 6\,034\,536 \implies k_1 = t = m_0 = 1$) y con la exclusi\'on de los diecis\'eis enteros de la franja puente $[6\,034\,537, 6\,034\,552]$ (\path{puente_6034537_6034552_libre}), se obtiene el salto certificado del umbral del sector $17 \mid m_G$, $\neg\mathrm{IsSquare}(N_* \bmod 17)$ hasta $N_* \ge 6\,034\,553$ (un factor $9\times$ sobre la cota anterior $670\,537$ de la Secci\'on 8.51).
+
+\medskip
+\noindent\textbf{Cierre de alcance.}
+El Teorema \#986 y sus motores cierran incondicionalmente el bloque $190 \le j \le 199$ de F\'ormula $1$ en $1 \le N_* \le 6\,034\,536$ del punto aislado $k_1 = t = m_0 = 1$. El cierre global del sector $17 \mid m_G$ para $N_* \ge 6\,034\,553$, el cierre global de $N_3$ y el problema $9/9$ para $\omega(E) \ge 4$ permanecen abiertos.
+
+\end{document}

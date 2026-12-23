@@ -1,0 +1,26 @@
+﻿=== VERIFICACION FORMAL LEAN 4.36.0 + MATHLIB — TEOREMA #986 DE MILO ===
+FECHA_LOCAL_HONDA: 2026-12-22 12:15:55
+MODULO_1: Teorema986BloqueF1_19.lean
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.f1_19' does not depend on any axioms
+EXIT_CODE_1: 0
+
+MODULO_2: Teorema986BloqueF1_19Verificado.lean
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.f1_19' does not depend on any axioms
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.identidades_normas_bloque19' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.raices_mod289_bloque19' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.correccion_criba_qr_bloque19' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.extraccion_bloque_f1_19' depends on axioms: [propext,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.descarte_directo_j195' depends on axioms: [propext]
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.imposibilidad_solucion_bloque_f1_19' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.teorema_986_maestro' depends on axioms: [propext, Quot.sound]
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0
